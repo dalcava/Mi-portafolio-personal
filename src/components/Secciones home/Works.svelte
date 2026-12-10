@@ -338,6 +338,9 @@
 
   }
   @media (max-width: 800px) {
+    .background-works {
+      padding-top: 0;
+    }
     .quote {
         opacity: 0;
         pointer-events: none;

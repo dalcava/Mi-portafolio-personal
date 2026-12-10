@@ -1145,5 +1145,9 @@ onMount(() => {
 }
 
 
-  </style>
-  
+@media (height < 700px) {
+    .swiper {
+        height: 56vh;
+    }
+}
+</style>
