@@ -9,8 +9,11 @@
   import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 
   let palabraFrente;
-  let isMobile = false;
-  let menuOpen = false;
+  const mobileLinks = [
+    { id: 'works', label: 'Works', icon: 'Proyects.svg' },
+    { id: 'about', label: 'About', icon: 'About.svg' },
+    { id: 'contact', label: 'Contact', icon: 'contact.svg' }
+  ];
   let isBright = false; // 👉 para la clase bright
 
   $: isHome = $page.url.pathname === "/"; // ✅ Cambiado para detectar home "/"
@@ -32,11 +35,9 @@
     } else {
       goto(`${base}/#${section}`);
     }
-    menuOpen = false;
   }
 
   function goToAbout(event) {
-    menuOpen = false;
     const about = document.getElementById('about');
     if (about && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
@@ -66,11 +67,15 @@
   }
 
   let scrollEvents;
+  let activeSection = '';
+  let selectedSection = null;
 
   afterNavigate(({ from, to }) => {
     if (from && from.url.pathname === to?.url.pathname) return;
 
     scrollEvents?.abort();
+    activeSection = '';
+    selectedSection = null;
     isBright = false;
     if (to?.route.id !== '/') return;
 
@@ -78,7 +83,32 @@
     if (!background) return;
 
     scrollEvents = new AbortController();
+    const options = { passive: true, signal: scrollEvents.signal };
+    const sections = mobileLinks.map(({ id }) => document.getElementById(id)).filter(Boolean);
+    function updateSection() {
+      const readingLine = background.getBoundingClientRect().top + background.clientHeight * .35;
+      const atEnd = background.scrollTop > 0 &&
+        background.scrollTop + background.clientHeight >= background.scrollHeight - 2;
+      const current = atEnd ? 'contact' : sections.filter(section =>
+        section.getBoundingClientRect().top <= readingLine
+      ).pop()?.id || '';
+      if (current === selectedSection) selectedSection = null;
+      activeSection = selectedSection ?? current;
+    }
+    function resumeTracking() {
+      selectedSection = null;
+      updateSection();
+    }
+    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      window.addEventListener(event, resumeTracking, options);
+    }
+    background.addEventListener('scrollend', resumeTracking, options);
+    const observer = new ResizeObserver(updateSection);
+    for (const element of [background, ...sections]) observer.observe(element);
+    scrollEvents.signal.addEventListener('abort', () => observer.disconnect());
+    updateSection();
     background.addEventListener('scroll', () => {
+      updateSection();
       const { scrollTop, scrollHeight, clientHeight } = background;
       const reachedBottom = scrollTop + clientHeight >= scrollHeight - 800;
       isBright = (scrollTop > 1400 && scrollTop < 8100) || reachedBottom;
@@ -89,15 +119,8 @@
     crearPalabra();
     const interval = setInterval(crearPalabra, 2400);
 
-    const checkScreenSize = () => {
-      isMobile = window.innerWidth < 800;
-    };
-    checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
-
     return () => {
       clearInterval(interval);
-      window.removeEventListener('resize', checkScreenSize);
       scrollEvents?.abort();
     };
   });
@@ -106,6 +129,28 @@
 
 
 <header id="header" class="header-section start" class:home-background={isHome} class:bright={$page.route.id === '/under-construction' || (isHome && isBright)}>
+  <nav class="mobile-dock" aria-label="Portfolio navigation">
+    <a href={base + '/'} aria-label="Home" on:click={(event) => {
+      if (isHome && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+          selectedSection = activeSection = '';
+        document.querySelector('.background')?.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }}>
+      <img src={base + '/Recursos/header/personal-photo.svg'} alt="" />
+    </a>
+    {#each mobileLinks as link}
+      <a href={base + '/#' + link.id} aria-label={link.label}
+        aria-current={activeSection === link.id ? 'location' : undefined}
+        on:click={(event) => {
+          if (isHome && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+            selectedSection = activeSection = link.id;
+          }
+        }}>
+        <span aria-hidden="true" style:--icon={'url("' + base + '/Recursos/header/' + link.icon + '")'}></span>
+      </a>
+    {/each}
+  </nav>
   <div class="profile-info">
     
     <AnimatedTooltip label="Let's go back!">
@@ -131,28 +176,6 @@
     <div class="icon-buttons">
       <div class="navigation-buttons">
 
-        {#if isMobile}
-          <!-- Solo muestra la hamburguesa si estamos en pantalla pequeña -->
-          <div class="icon-button menu-hamburger" on:click={() => menuOpen = !menuOpen}>
-            <img src="{base}/Recursos/header/hamburger.svg" alt="Menu" />
-          </div>
-
-          {#if menuOpen}
-            <div class="mobile-menu">
-              <div class="icon-button menu work" on:click={() => goToSection('works', 1200)}>
-                <span>Works</span>
-              </div>
-              <a class="icon-button menu About" href={`${base}/#about`} on:click={goToAbout}>
-                <span>About</span>
-              </a>
-              <div class="icon-button menu contact" on:click={() => goToSection('contact', 16800)}>
-                <span>Contact</span>
-              </div>
-            </div>
-          {/if}
-        
-
-        {:else}
           <!-- Vista normal de desktop -->
           <div
             class="icon-button menu work"
@@ -172,7 +195,6 @@
             <span>Contact</span>
             <img src="{base}/Recursos/header/contact.svg" alt="Contact" />
           </div>
-        {/if}
 
       </div>
     </div>
@@ -249,25 +271,7 @@
   width: 1200px;
   }
 
-  .menu-hamburger img {
-  width: 48px !important;
-  height: 48px !important;
-  cursor: pointer;
-}
-
-.mobile-menu {
-  position: fixed;
-  bottom: 80px;
-  right: 0px;
-  z-index: 9999;
-  width: 100%;
-  height: 30vh;
-  padding-bottom: 32px;
-  border-radius: 0px;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
+  .mobile-dock { display: none; }
 
   .Header-subtitle {
     font-family: "Publica Sans", sans-serif;
@@ -381,61 +385,44 @@
   }
 
 /* ---------------------------------------------------------------------------------------------------------- */
-  @media (max-width: 799px) {
-  .navigation-buttons {
-    gap: 16px;
-    justify-content: flex-end;
-    max-width: none;
-    width: auto;
-    flex-direction: row;
-  }
-
-  
-  .header-section {
-    height: 80px;
-    gap: 5%;
-    padding: 0px 16px;
-  }
-  .mobile-menu {
-      position: fixed;
-      bottom: 80px;
-      right: 0px;
-      z-index: 9999;
-      width: 100%;
-      height: 30vh;
-      padding-bottom: 0px;
-      border-radius: 0px;
+  @media (max-width: 799px), (max-width: 900px) and (max-height: 500px) {
+    .header-section {
+      left: 50%;
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: min(calc(100% - 28px), 420px);
+      height: 56px;
+      padding: 0 4px;
+      border: 0;
+      border-radius: 16px;
+      background: rgb(243 243 248 / 94%) !important;
+    }
+    .header-section.bright { background: rgb(32 32 42 / 94%) !important; }
+    .profile-info, .header-content { display: none; }
+    .mobile-dock {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
       align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .mobile-dock a {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      color: #15bf87;
+      border-radius: 12px;
+    }
+    .mobile-dock a:focus-visible { outline: 2px solid currentColor; }
+    .mobile-dock a:active { background: rgb(18 191 135 / 14%); }
+    .mobile-dock a[aria-current="location"] { background: #15bf87; color: white; border-radius: 32%; }
+    .mobile-dock a:focus-visible { outline-color: #087952; outline-offset: 2px; }
+    .mobile-dock img { width: 42px; height: 42px; filter: none; }
+    .mobile-dock span {
+      width: 28px;
+      height: 28px;
+      background: currentColor;
+      mask: var(--icon) center / contain no-repeat;
+    }
   }
-  .mobile-menu .icon-button {
-    background: var(--blanco-header);
-    border-radius: 8px;
-    padding: 8px 12px;
-    min-width: 120px;
-  }
-
-  .icon-button.menu-hamburger img {
-    opacity: 1;
-    transform: none;
-    clip-path: none;
-  }
-
-  .icon-button.menu-hamburger {
-    top: 0;
-  }
-
-  .icon-button span {
-    opacity: 1 !important;
-  }
-
-  .icon-button:hover span {
-    opacity: 1;
-  }
-}
-
-
-
 </style>
