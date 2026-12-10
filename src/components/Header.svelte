@@ -390,12 +390,11 @@
       left: 50%;
       bottom: calc(8px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%);
-      width: min(calc(100% - 28px), 420px);
+      width: min(calc(100% - 80px), 420px);
       height: 56px;
       padding: 0 4px;
       border: 0;
       border-radius: 16px;
-      background: rgb(243 243 248 / 94%) !important;
     }
     .header-section.bright { background: rgb(32 32 42 / 94%) !important; }
     .profile-info, .header-content { display: none; }
