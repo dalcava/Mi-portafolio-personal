@@ -92,6 +92,8 @@
       const current = atEnd ? 'contact' : sections.filter(section =>
         section.getBoundingClientRect().top <= readingLine
       ).pop()?.id || '';
+      const nearBottom = background.scrollTop + background.clientHeight >= background.scrollHeight - 800;
+      isBright = current === 'works' || (current === 'contact' && nearBottom);
       if (current === selectedSection) selectedSection = null;
       activeSection = selectedSection ?? current;
     }
@@ -107,12 +109,7 @@
     for (const element of [background, ...sections]) observer.observe(element);
     scrollEvents.signal.addEventListener('abort', () => observer.disconnect());
     updateSection();
-    background.addEventListener('scroll', () => {
-      updateSection();
-      const { scrollTop, scrollHeight, clientHeight } = background;
-      const reachedBottom = scrollTop + clientHeight >= scrollHeight - 800;
-      isBright = (scrollTop > 1400 && scrollTop < 8100) || reachedBottom;
-    }, { passive: true, signal: scrollEvents.signal });
+    background.addEventListener('scroll', updateSection, options);
   });
 
   onMount(() => {
@@ -236,7 +233,7 @@
   position: fixed;
   z-index: 10000;
   gap: 25%;
-  transition: transform 0.3s ease-out;
+  transition: transform 0.3s ease-out, background-color 0.3s ease-out, color 0.3s ease-out;
   padding: 0px 48px;
   bottom: 0;
   left: 0;
@@ -414,7 +411,7 @@
     }
     .mobile-dock a:focus-visible { outline: 2px solid currentColor; }
     .mobile-dock a:active { background: rgb(18 191 135 / 14%); }
-    .mobile-dock a[aria-current="location"] { background: #15bf87; color: white; border-radius: 32%; }
+    .mobile-dock a[aria-current="location"] { background: var(--Resalte); color: white; border-radius: 32%; }
     .mobile-dock a:focus-visible { outline-color: #087952; outline-offset: 2px; }
     .mobile-dock img { width: 42px; height: 42px; filter: none; }
     .mobile-dock span {

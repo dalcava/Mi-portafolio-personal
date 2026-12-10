@@ -164,6 +164,12 @@
       mix-blend-mode: difference;
     }
   
+    @media (width < 500px) {
+      .custom-cursor {
+        display: none;
+      }
+    }
+
     .custom-cursor.ripple::after {
       content: '';
       position: absolute;

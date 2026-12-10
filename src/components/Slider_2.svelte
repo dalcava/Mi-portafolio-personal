@@ -2,6 +2,7 @@
     import { onMount } from 'svelte';
     import { base } from '$app/paths';
     import Swiper from 'swiper/bundle';
+    import { bindMobileSwiperScroll, slideScrollRange } from '../lib/mobileSwiperScroll.js';
     import 'swiper/css/bundle';
     import gsap from 'gsap';
     import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -22,34 +23,23 @@
     let textElement;
     const SCROLL_START = 2500;
     const MAX_SCROLL_TO_START = 8200;
-    const SCROLL_STEP = window.innerHeight * 1.2; // Más margen
-
-    const SLIDE_COUNT = 5;
     let isInitialLoad = true;
     let allowScrollNavigation = false;
     let isProgrammaticScroll = false;
 
     
-    let isButtonNavigation = false;
-
-    const isMobileScreen = () => window.innerWidth < 100;
-
-
-    
-    let scrollFreezeThreshold = SCROLL_START - 50; // 200px antes del scrollStart
-
-    function manageScrollNavigation() {
+    function manageScrollNavigation(start) {
         const scrollY = scrollContainer?.scrollTop ?? window.scrollY;
 
         if (scrollY > MAX_SCROLL_TO_START) {
             return;
         }
 
-        if (scrollY < scrollFreezeThreshold && allowScrollNavigation) {
+        if (scrollY < start - 50 && allowScrollNavigation) {
             allowScrollNavigation = false;
         }
 
-        if (scrollY >= SCROLL_START && !allowScrollNavigation) {
+        if (scrollY >= start && !allowScrollNavigation) {
             allowScrollNavigation = true;
 
             if (swiper) {
@@ -64,8 +54,8 @@
 
     
     
-    function getTranslateFromScroll(scrollY) {
-        const progress = Math.max(0, (scrollY - SCROLL_START) / (window.innerHeight * 1.2));
+    function getTranslateFromScroll(scrollY, range) {
+        const progress = Math.max(0, (scrollY - range.start) / range.step);
         const positions = swiper.slidesGrid;
         const index = Math.min(Math.floor(progress), positions.length - 1);
         const start = positions[index] ?? 0;
@@ -74,23 +64,11 @@
     }
 
 
-    function generateScrollRanges(start = SCROLL_START, step = SCROLL_STEP, count = SLIDE_COUNT) {
-        return Array.from({ length: count }, (_, i) => {
-            const min = start + i * step;
-            const max = min + step;
-            return [min, max];
-        });
-    }
-
-    let scrollTimeout;
-
-    function handleScrollPositionSync() {
-        if (isMobileScreen()) return; // <--- no hacemos nada en pantallas chicas
-
+    function handleScrollPositionSync(range) {
         if (!allowScrollNavigation || isProgrammaticScroll || !swiper) return;
 
         const scrollY = scrollContainer?.scrollTop ?? window.scrollY;
-        const translateX = getTranslateFromScroll(scrollY);
+        const translateX = getTranslateFromScroll(scrollY, range);
 
         swiper.setTranslate(translateX);
         swiper.updateProgress(translateX);
@@ -205,28 +183,6 @@
             scrambleText(textElement, desc.text, 0.2);
         }
     }
-
-
-    const navigateSwiper = (direction) => {
-        if (isAnimating) return;
-
-        if (isMobileScreen()) {
-            isButtonNavigation = true; // 🚀 solo en móvil
-        }
-
-        if (direction > 0) {
-            swiper.slideNext();
-        } else if (direction < 0) {
-            swiper.slidePrev();
-        }
-
-        isAnimating = true;
-        gsap.delayedCall(0.8, () => {
-            isAnimating = false;
-        });
-    };
-
-
 
 
     function animateBullet() {
@@ -376,41 +332,29 @@ onMount(() => {
 });
 
 
-    manageScrollNavigation();
-    handleScrollPositionSync();
+    syncOnScroll();
 
     window.swiper = swiper;
     updateDescription();
     animateBullet();
 
     function syncOnScroll() {
-        manageScrollNavigation();
-        handleScrollPositionSync();
+        const range = slideScrollRange(swiper, scrollContainer, SCROLL_START);
+        manageScrollNavigation(range.start);
+        handleScrollPositionSync(range);
     }
-    if (!isMobileScreen()) scrollContainer?.addEventListener('scroll', syncOnScroll, { passive: true });
-    const cleanup = () => scrollContainer?.removeEventListener('scroll', syncOnScroll);
+    scrollContainer?.addEventListener('scroll', syncOnScroll, { passive: true });
+    const unbindMobileScroll = bindMobileSwiperScroll(swiper, scrollContainer, SCROLL_START);
+    const cleanup = () => {
+        unbindMobileScroll();
+        scrollContainer?.removeEventListener('scroll', syncOnScroll);
+    };
 
 
     swiper.on('slideChange', () => {
         updateDescription();
         animateBullet();
         toggleQuoteVisibility();
-
-        if (!isMobileScreen()) return; // 👈 Solo actuamos si es móvil
-
-        if (!isButtonNavigation) return; // 👈 Solo si fue navegación por botón
-
-        const ranges = generateScrollRanges();
-        const y = ranges[swiper.realIndex]?.[0];
-
-        if (y) {
-            scrollContainer.scrollTo({
-                top: y,
-                behavior: 'smooth'
-            });
-        }
-
-        isButtonNavigation = false; // 🔥 reseteamos el flag
     });
 
 
