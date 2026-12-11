@@ -406,15 +406,15 @@
       place-items: center;
       width: 48px;
       height: 48px;
-      color: #15bf87;
+      color: var(--Resalte);
       border-radius: 12px;
     }
-    .mobile-dock a:focus-visible { outline: 2px solid currentColor; }
-    .mobile-dock a:active { background: rgb(18 191 135 / 14%); }
+    .mobile-dock a:focus-visible { outline: 2px solid var(--Resalte); outline-offset: 2px; }
+    .mobile-dock a:active { background: color-mix(in srgb, var(--Resalte) 14%, transparent); }
     .mobile-dock a[aria-current="location"] { background: var(--Resalte); color: white; border-radius: 32%; }
-    .mobile-dock a:focus-visible { outline-color: #087952; outline-offset: 2px; }
     .mobile-dock img { width: 42px; height: 42px; filter: none; }
     .mobile-dock span {
+      color: inherit;
       width: 28px;
       height: 28px;
       background: currentColor;

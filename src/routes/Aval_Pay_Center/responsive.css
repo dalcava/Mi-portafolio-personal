@@ -1,0 +1,98 @@
+@media (max-width: 1200px) {
+  .aval-case .content {
+    width: 100%;
+    padding-inline: 24px 56px;
+  }
+  .aval-case .seccion.dos { gap: 32px; }
+  .aval-case .seccion.dos .texto,
+  .aval-case .seccion.dos .imagen { flex: 1; min-width: 0; }
+  .aval-case .imagen img,
+  .aval-case #visual-design { display: block; width: 100%; height: auto; }
+  .aval-case .about-project { padding-right: 0; }
+  .aval-case .seccion.cuatro .imagen { min-width: 0; flex: 1; }
+  .aval-case .Next { padding-left: 32px; }
+}
+
+@media (max-width: 799px), (max-width: 900px) and (max-height: 500px) {
+  .body-projects.aval-case {
+    --case-gutter: clamp(16px, 4vw, 28px);
+    --section-gap: clamp(48px, 9vw, 76px);
+    padding: 0;
+  }
+  .aval-case #overview { min-height: 0; transform: none; }
+  .aval-case .hero-content {
+    height: 100svh;
+    top: 0;
+    overflow: hidden;
+    background: #193d53 url('/Recursos/Slider/UX/AvalPay-Static.webp') center / cover;
+  }
+  .aval-case .hero-text {
+    position: absolute;
+    inset: auto 0 0;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 64px var(--case-gutter) calc(96px + env(safe-area-inset-bottom, 0px));
+    mix-blend-mode: normal;
+    background: linear-gradient(transparent, rgb(5 23 41 / 84%));
+  }
+  .aval-case .main-title { font-size: clamp(52px, 13vw, 84px); line-height: 1; }
+  .aval-case .main-subtitle { position: static; transform: none; font-size: 15px; }
+  .aval-case .Section-video { max-height: none; }
+  .aval-case #overview .Section-video { height: 100%; border-radius: 0; }
+  .aval-case #overview iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, calc(100svh * 16 / 9));
+    height: max(100%, 56.25vw);
+    min-height: 0;
+    border-radius: 0;
+  }
+  .aval-case .content {
+    margin: 0;
+    transform: none;
+    padding: var(--section-gap) max(40px, var(--case-gutter)) var(--section-gap) var(--case-gutter);
+    gap: var(--section-gap);
+  }
+  .aval-case .gallery { margin: 0; padding: 0; gap: var(--section-gap); }
+  .aval-case .gallery-row:empty { display: none; }
+  .aval-case .proj-description,
+  .aval-case .seccion,
+  .aval-case .seccion .top,
+  .aval-case .seccion .columnas,
+  .aval-case .seccion.seis .cabecera,
+  .aval-case .seccion.seis .contenido {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+    padding: 0;
+  }
+  .aval-case .seccion.dos { flex-direction: column; gap: 24px; padding: 0 0 32px !important; }
+  .aval-case .about-project { margin: 0; }
+  .aval-case .proj-description .description { order: -1; }
+  .aval-case .description-image img { height: auto; }
+  .aval-case .seccion .texto,
+  .aval-case .seccion .title,
+  .aval-case .seccion p { width: 100%; max-width: none; }
+  .aval-case .seccion .imagen { max-height: none; }
+  .aval-case .index-section h2 { font-size: clamp(30px, 7vw, 46px); line-height: 1.13; }
+  .aval-case .index-section p { font-size: 16px; line-height: 1.55; }
+  .aval-case .slider-container { min-height: 0; max-height: none; }
+  .aval-case .slider-container .swiper { height: clamp(200px, 64vw, 400px); }
+  .aval-case #walkthrough { aspect-ratio: 16 / 9; }
+  .aval-case #walkthrough iframe { display: block; height: 100%; min-height: 0; top: 0; border-radius: 0; }
+  .aval-case .image-gallery { columns: 1; padding: 0; }
+  .aval-case .image-gallery img { margin-bottom: 16px; border-radius: 12px; }
+  .aval-case .Next { display: block; padding: 24px var(--case-gutter) calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .aval-case .next-project-section { flex-direction: column; gap: 24px; padding: 0; }
+  .aval-case .text-content { max-width: none; }
+  .aval-case .image-wrapper { order: -1; flex: auto; width: 100%; height: auto; min-height: 0; }
+  .aval-case .image-wrapper img { position: static; width: 100%; height: auto; min-height: 0; }
+}
+
+@media (max-width: 900px) and (max-height: 699px) {
+  .aval-case .slider-container .swiper { max-height: 56svh; }
+  .aval-case .hero-text { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+}

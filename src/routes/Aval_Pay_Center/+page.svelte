@@ -239,6 +239,7 @@ gsap.utils.toArray(".split-tittle").forEach((el) => {
 
 
     @import "../Control/Control.css";
+    @import "./responsive.css";
 
     .index-section { width: 100%; }
     @media (min-width: 761px) {
@@ -266,7 +267,7 @@ gsap.utils.toArray(".split-tittle").forEach((el) => {
   <div id="loading-screen"></div>
 
 
-<section class="body-projects">
+<section class="body-projects aval-case">
   <section id="overview" class="hero-project control-content">
     <div class="hero-content">
       <div class="hero-text">
@@ -278,7 +279,7 @@ gsap.utils.toArray(".split-tittle").forEach((el) => {
       <div class="Section-video">
         <div class="video-wrapper">
           <iframe
-            id="vimeoPlayer"
+            title="Aval Pay Center redesign preview"
             src="https://player.vimeo.com/video/1034343177?badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;controls=0"
             frameborder="0"
             allow="autoplay; picture-in-picture"
@@ -296,7 +297,7 @@ gsap.utils.toArray(".split-tittle").forEach((el) => {
     <div id="context" class="index-section">
 <AboutProject
       imageSrc="{base}/Recursos/Projects/Aval_Pay_Center/Aval pay description.png"
-      imageAlt="Tribal Zelda Controller"
+      imageAlt="Aval Pay Center on desktop and mobile"
       title="Looking for a change"
       {description}
       {purpose}
@@ -368,7 +369,7 @@ gsap.utils.toArray(".split-tittle").forEach((el) => {
         <div class="video-wrapper">
           <iframe          
             class="video"
-            id="vimeoPlayer"
+            title="Aval Pay Center payment flow walkthrough"
             src="https://player.vimeo.com/video/1060508382?badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;controls=0"
             frameborder="0"
             allow="autoplay; picture-in-picture"
